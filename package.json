@@ -21,6 +21,9 @@
       "site/**/*",
       "vendor/**/*"
     ],
+    "asarUnpack": [
+      "vendor/**/*"
+    ],
     "win": {
       "target": "portable"
     },
@@ -32,4 +35,3 @@
     }
   }
 }
-
