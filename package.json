@@ -37,6 +37,7 @@
     "linux": {
       "maintainer": "terese-i-kassan <svampbob976@gmail.com>",
       "target": ["AppImage", "deb"]
+      "executableArgs": ["--no-sandbox"]
     }
   }
 }
