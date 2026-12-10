@@ -3,6 +3,10 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
+if (process.platform === "linux") {
+  app.commandLine.appendSwitch("no-sandbox");
+}
+
 const SITE = path.join(__dirname, "site");
 const VENDOR = path.join(__dirname, "vendor");
 
