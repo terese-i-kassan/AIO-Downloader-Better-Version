@@ -35,7 +35,8 @@ jobs:
           printf '#!/bin/sh\nDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"\nexec "$DIR/aio-downloader.bin" --no-sandbox "$@"\n' > "dist/linux-unpacked/aio-downloader"
           chmod +x "dist/linux-unpacked/aio-downloader" "dist/linux-unpacked/aio-downloader.bin"
 
-      - name: Package and publish .AppImage and .deb
+      - name: Package and publish .AppImage, .deb, and .rpm
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --linux AppImage deb --prepackaged dist/linux-unpacked --publish always
+        run: npx electron-builder --linux AppImage deb rpm --prepackaged dist/linux-unpacked --publish always
+
