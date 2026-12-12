@@ -39,7 +39,18 @@
       "executableName": "aio-downloader",
       "maintainer": "terese-i-kassan <svampbob976@gmail.com>",
       "category": "Utility",
-      "target": ["AppImage", "deb", "rpm"]
+      "target": ["AppImage", "deb", "rpm", "snap"]
+    },
+    "snap": {
+      "grade": "stable",
+      "confinement": "strict",
+      "plugs": [
+        "default",
+        "home",
+        "removable-media",
+        "network",
+        "network-bind"
+      ]
     },
     "rpm": {
       "fpm": [
