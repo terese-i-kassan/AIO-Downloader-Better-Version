@@ -46,10 +46,13 @@ jobs:
           printf '#!/bin/sh\nDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"\nexec "$DIR/aio-downloader.bin" --no-sandbox "$@"\n' > "dist/linux-unpacked/aio-downloader"
           chmod +x "dist/linux-unpacked/aio-downloader" "dist/linux-unpacked/aio-downloader.bin"
 
-      - name: Package and publish .AppImage, .deb, .rpm, and .snap
+      - name: Package and publish .AppImage, .deb, and .rpm
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --linux AppImage deb rpm snap --prepackaged dist/linux-unpacked --publish always
+        run: npx electron-builder --linux AppImage deb rpm --prepackaged dist/linux-unpacked --publish always
+
+      - name: Package .snap (local file only, no Snap Store)
+        run: npx electron-builder --linux snap --prepackaged dist/linux-unpacked --publish never
 
       - name: Prepare Flatpak desktop entry and icon
         run: |
@@ -70,9 +73,12 @@ jobs:
           bundle: AIO-Downloader-1.1.3-x86_64.flatpak
           manifest-path: net.caver1k.aio.yml
 
-      - name: Upload .flatpak to GitHub Release
+      - name: Upload .flatpak and .snap to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.1.3' }}
           draft: true
-          files: AIO-Downloader-1.1.3-x86_64.flatpak
+          files: |
+            AIO-Downloader-1.1.3-x86_64.flatpak
+            dist/*.snap
+
