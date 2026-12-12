@@ -39,7 +39,7 @@
       "executableName": "aio-downloader",
       "maintainer": "terese-i-kassan <svampbob976@gmail.com>",
       "category": "Utility",
-      "target": ["AppImage", "deb", "rpm", "snap"]
+      "target": ["AppImage", "deb", "rpm", "snap", "tar.gz"]
     },
     "snap": {
       "grade": "stable",
