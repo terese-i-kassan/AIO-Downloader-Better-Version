@@ -36,6 +36,7 @@
       "target": "dmg"
     },
     "linux": {
+      "executableName": "aio-downloader",
       "maintainer": "terese-i-kassan <svampbob976@gmail.com>",
       "category": "Utility",
       "target": ["AppImage", "deb", "rpm"]
