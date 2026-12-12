@@ -53,8 +53,11 @@ jobs:
           Categories=Utility;
           EOF
      
-      - name: Install flatpak-builder
-        run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder
+      - name: Install flatpak-builder and add Flathub
+        run: |
+          sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder
+          HOST="dl.flathub.org"
+          sudo flatpak remote-add --if-not-exists --system flathub "https://${HOST}/repo/flathub.flatpakrepo"
 
       - name: Build and upload .flatpak bundle
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
