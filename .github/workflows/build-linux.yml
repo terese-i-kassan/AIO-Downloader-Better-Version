@@ -12,7 +12,7 @@ permissions:
 jobs:
   build-linux:
     runs-on: ubuntu-22.04
-    
+
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -26,6 +26,12 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Install rpmbuild and flatpak-builder
+        run: |
+          sudo apt-get update && sudo apt-get install -y rpm flatpak flatpak-builder
+          flatpak remote-add --if-not-exists --user flathub https://flathub.org
+          flatpak install --user -y flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08 org.electronjs.Electron2.BaseApp//24.08
+
       - name: Unpack Linux app
         run: npx electron-builder --linux --dir
 
@@ -35,14 +41,30 @@ jobs:
           printf '#!/bin/sh\nDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"\nexec "$DIR/aio-downloader.bin" --no-sandbox "$@"\n' > "dist/linux-unpacked/aio-downloader"
           chmod +x "dist/linux-unpacked/aio-downloader" "dist/linux-unpacked/aio-downloader.bin"
 
-      - name: Install rpmbuild
-        run: sudo apt-get update && sudo apt-get install -y rpm
-
       - name: Package and publish .AppImage, .deb, and .rpm
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DEBUG: electron-builder
         run: npx electron-builder --linux AppImage deb rpm --prepackaged dist/linux-unpacked --publish always
 
+      - name: Prepare Flatpak desktop entry and icon
+        run: |
+          cp node_modules/app-builder-lib/templates/icons/electron-linux/256x256.png dist/icon.png
+          cat << 'EOF' > dist/net.caver1k.aio.desktop
+          [Desktop Entry]
+          Name=AIO Downloader
+          Comment=All-in-one console modding downloader
+          Exec=aio-downloader %U
+          Icon=net.caver1k.aio
+          Type=Application
+          Categories=Utility;
+          EOF
 
+      - name: Build .flatpak bundle
+        run: |
+          flatpak-builder --user --force-clean --repo=flatpak-repo flatpak-build net.caver1k.aio.yml
+          flatpak build-bundle flatpak-repo dist/AIO-Downloader-1.1.3-x86_64.flatpak net.caver1k.aio
 
+      - name: Upload .flatpak to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.flatpak
