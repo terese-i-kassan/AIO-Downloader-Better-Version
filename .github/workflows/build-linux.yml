@@ -41,6 +41,8 @@ jobs:
       - name: Package and publish .AppImage, .deb, and .rpm
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEBUG: electron-builder
         run: npx electron-builder --linux AppImage deb rpm --prepackaged dist/linux-unpacked --publish always
+
 
 
