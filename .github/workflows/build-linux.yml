@@ -53,11 +53,15 @@ jobs:
           Categories=Utility;
           EOF
      
-      - name: Install flatpak-builder and add Flathub
+      - name: Install flatpak-builder and runtimes
         run: |
           sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder
           HOST="dl.flathub.org"
           sudo flatpak remote-add --if-not-exists --system flathub "https://${HOST}/repo/flathub.flatpakrepo"
+          sudo flatpak install --system -y --noninteractive flathub \
+            org.freedesktop.Platform//25.08 \
+            org.freedesktop.Sdk//25.08 \
+            org.electronjs.Electron2.BaseApp//25.08
 
       - name: Build and upload .flatpak bundle
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
