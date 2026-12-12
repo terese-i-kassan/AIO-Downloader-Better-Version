@@ -41,8 +41,9 @@
       "target": ["AppImage", "deb", "rpm"]
     },
     "rpm": {
-      "compression": "xz",
       "fpm": [
+        "--rpm-compression",
+        "xz",
         "--rpm-rpmbuild-define=_build_id_links none"
       ]
     }
