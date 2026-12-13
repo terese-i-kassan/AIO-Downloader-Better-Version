@@ -52,9 +52,48 @@ jobs:
           sed -i 's|${encodeURIComponent(folder)}/|${encodeURIComponent(folder)}/index.html|g' android-build/www/index.js
           sed -i 's|window.location.href = "/";|window.location.href = "/index.html";|g' android-build/www/aio.js
 
+          # Save blob: ZIP downloads natively on Android (since WebView ignores blob: <a download>)
+          cat << 'EOF' >> android-build/www/aio.js
+
+          document.addEventListener("click", async (e) => {
+            const a = e.target.closest("a[download]");
+            if (!a || !a.href.startsWith("blob:")) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const filename = a.download || "bundle.zip";
+            log(`Saving ${filename} to device...`);
+            try {
+              const res = await fetch(a.href);
+              const blob = await res.blob();
+              const base64 = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result.split(",")[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+              });
+              const { Filesystem, Directory } = window.Capacitor.Plugins;
+              const saved = await Filesystem.writeFile({
+                path: filename,
+                data: base64,
+                directory: Directory.Documents,
+                recursive: true
+              });
+              log(`Saved to Documents/${filename}`);
+              if (window.Capacitor.Plugins.Share) {
+                await window.Capacitor.Plugins.Share.share({
+                  title: filename,
+                  url: saved.uri
+                });
+              }
+            } catch (err) {
+              log("Save error: " + err.message);
+            }
+          }, true);
+          EOF
+
           cd android-build
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
           npx cap init "AIO Downloader" "net.caver1k.aio" --web-dir www
           npx cap add android
           npx cap sync android
