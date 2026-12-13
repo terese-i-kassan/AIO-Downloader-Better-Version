@@ -30,3 +30,21 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx electron-builder --mac --arm64 --x64 --publish always
+      
+      - name: Smoke-test macOS app
+        run: |
+          hdiutil attach dist/*-arm64.dmg -nobrowse -mountpoint /Volumes/TestApp
+          cp -R "/Volumes/TestApp/AIO Downloader.app" /tmp/
+          hdiutil detach /Volumes/TestApp
+          "/tmp/AIO Downloader.app/Contents/MacOS/AIO Downloader" &
+          APP_PID=$!
+          sleep 5
+          if ps -p $APP_PID > /dev/null; then
+            echo "macOS app launched and stayed running!"
+            kill $APP_PID
+          else
+            echo "macOS app crashed on startup!"
+            exit 1
+          fi
+
+
