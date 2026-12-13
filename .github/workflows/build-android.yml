@@ -44,7 +44,18 @@ jobs:
           cd android-build
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "AIO Downloader" "net.caver1k.aio" --web-dir www
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "net.caver1k.aio",
+            "appName": "AIO Downloader",
+            "webDir": "www",
+            "plugins": {
+              "CapacitorHttp": {
+                "enabled": true
+              }
+            }
+          }
+          EOF
           npx cap add android
           npx cap sync android
 
