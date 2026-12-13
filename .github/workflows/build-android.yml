@@ -48,23 +48,9 @@ jobs:
             -e "s|https://${HOST}/npm/jszip@3.10.1/dist/jszip.min.js|/__vendor/jszip.min.js|g" \
             -e "s|https://${HOST}/npm/7z-wasm@1.2.0/|/__vendor/7z-wasm/|g" {} +
 
-          # Ensure console folder links point to index.html for Capacitor's asset server
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const www = "android-build/www";
-            const dirs = fs.readdirSync(www).filter(f => fs.statSync(path.join(www, f)).isDirectory() && f !== "__vendor");
-            for (const file of ["index.html", "index.js"]) {
-              const p = path.join(www, file);
-              if (!fs.existsSync(p)) continue;
-              let txt = fs.readFileSync(p, "utf8");
-              for (const d of dirs) {
-                const esc = d.replace(/ /g, "(?: |%20)");
-                txt = txt.replace(new RegExp(`(["\x27])/?${esc}/?(["\x27])`, "g"), `$1/${d}/index.html$2`);
-              }
-              fs.writeFileSync(p, txt);
-            }
-          '
+          # Fix folder navigation and back button for Capacitor's asset server
+          sed -i 's|${encodeURIComponent(folder)}/|${encodeURIComponent(folder)}/index.html|g' android-build/www/index.js
+          sed -i 's|window.location.href = "/";|window.location.href = "/index.html";|g' android-build/www/aio.js
 
           cd android-build
           npm init -y
