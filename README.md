@@ -1,3 +1,5 @@
+# I Know That Releases Looks Super Ugly Just Bare With It
+
 # AIO Downloader: desktop app
 
 Electron wrapper around the AIO Downloader website. It runs the bundled site
